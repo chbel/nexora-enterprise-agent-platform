@@ -2,9 +2,9 @@
 import logging
 from llama_index.core import VectorStoreIndex, Settings
 from llama_index.core.retrievers import VectorIndexRetriever
-from llama_index.embeddings.openai import OpenAIEmbedding
+from backend.rag.embeddings import get_embed_model
 from llama_index.vector_stores.qdrant import QdrantVectorStore
-from qdrant_client import AsyncQdrantClient
+from qdrant_client import AsyncQdrantClient, QdrantClient
 from backend.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -19,12 +19,7 @@ class RAGRetriever:
         if self._initialized:
             return
         self.client = AsyncQdrantClient(host=settings.qdrant_host, port=settings.qdrant_port)
-        embed_model = OpenAIEmbedding(
-            model="text-embedding-3-large",
-            api_key=settings.openai_api_key,
-            dimensions=3072,
-        )
-        Settings.embed_model = embed_model
+        Settings.embed_model = get_embed_model()
         self._initialized = True
 
     async def retrieve(
@@ -32,16 +27,19 @@ class RAGRetriever:
         query: str,
         top_k: int = 5,
         collection: str | None = None,
-        score_threshold: float = 0.7,
+        score_threshold: float | None = None,
     ) -> list[dict]:
         """Hybrid retrieval: dense + sparse + reranking."""
         await self._init()
+        if score_threshold is None:
+            score_threshold = settings.rag_score_threshold
         collection_name = collection or settings.qdrant_collection
 
         vector_store = QdrantVectorStore(
-            client=self.client,
+            client=QdrantClient(host=settings.qdrant_host, port=settings.qdrant_port),
+            aclient=self.client,
             collection_name=collection_name,
-            enable_hybrid=True,
+            enable_hybrid=settings.qdrant_enable_hybrid,
         )
 
         index = VectorStoreIndex.from_vector_store(vector_store=vector_store)

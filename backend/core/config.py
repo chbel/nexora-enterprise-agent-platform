@@ -17,8 +17,11 @@ class Settings(BaseSettings):
     llm_provider: str = "anthropic"
     anthropic_api_key: str = ""
     openrouter_api_key: str = ""
-    openrouter_model: str = "google/gemma-4-31b-it:free"
+    openrouter_model: str = "nvidia/nemotron-3.5-super-vl:free"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    # Embeddings for RAG: "openai" (default) or "openrouter" (free models available)
+    embedding_provider: str = "openai"
+    openrouter_embedding_model: str = "nvidia/nemotron-3.5-embed-1b:free"
     openai_api_key: str = ""
     primary_model: str = "claude-sonnet-4-5"
     fallback_model: str = "gpt-4o"
@@ -38,6 +41,10 @@ class Settings(BaseSettings):
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
     qdrant_collection: str = "enterprise_knowledge"
+    # Hybrid (dense + sparse) search requires the optional `fastembed` package
+    qdrant_enable_hybrid: bool = False
+    # Minimum similarity for retrieved chunks (depends on the embedding model)
+    rag_score_threshold: float = 0.7
 
     # Auth
     secret_key: str
