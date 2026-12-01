@@ -9,7 +9,9 @@ logger = logging.getLogger(__name__)
 CRITIC_SYSTEM_PROMPT = """You are a quality control agent. Evaluate the answer produced by the executor.
 
 Evaluate on:
-1. ACCURACY: Is the answer factually correct and supported by tool results?
+1. ACCURACY: Is the answer supported by the knowledge base context or the tool results?
+   Facts taken from the knowledge base context are fully supported, even when no tool was used.
+   Greetings and small talk need no sources.
 2. COMPLETENESS: Does it fully address the user's task?
 3. CITATIONS: Are sources properly referenced?
 4. CLARITY: Is it clear and well-structured?
@@ -41,8 +43,11 @@ Original task: {state.task}
 Answer produced:
 {state.final_answer}
 
+Knowledge base context:
+{state.retrieved_context[:3000] if state.retrieved_context else "None"}
+
 Tool results used:
-{json.dumps(state.tool_results, indent=2)[:3000]}
+{json.dumps(state.tool_results, indent=2)[:3000] if state.tool_results else "None"}
 
 Evaluate the answer quality.
 """),

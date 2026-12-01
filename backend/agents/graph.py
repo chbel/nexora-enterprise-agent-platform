@@ -17,14 +17,13 @@ from backend.core.llm import get_chat_model
 
 logger = logging.getLogger(__name__)
 
-MAX_REVISIONS = 3
 
 
 def should_revise(state: AgentState) -> str:
     """Router: decide whether to revise or finalize."""
     if state.error:
         return "handle_error"
-    if state.needs_revision and state.revision_count < MAX_REVISIONS:
+    if state.needs_revision and state.revision_count < settings.max_revisions:
         return "executor"
     return END
 

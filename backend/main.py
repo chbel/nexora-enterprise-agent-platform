@@ -17,7 +17,9 @@ from backend.core.database import engine, Base
 from backend.agents.graph import build_graph
 from backend.agents.state import AgentState
 from backend.observability.tracing import setup_tracing
-from backend.api.routes import agent, health, documents
+from backend.api.routes import agent, health, documents, threads
+from backend.core import models  # noqa: F401 - registers tables for create_all
+from backend.services.conversations import friendly_error, run_agent_turn
 
 logging.basicConfig(level=getattr(logging, settings.log_level))
 logger = logging.getLogger(__name__)
@@ -59,6 +61,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(health.router, prefix="/api/v1", tags=["health"])
 app.include_router(agent.router, prefix="/api/v1/agent", tags=["agent"])
 app.include_router(documents.router, prefix="/api/v1/documents", tags=["documents"])
+app.include_router(threads.router, prefix="/api/v1/threads", tags=["threads"])
 
 
 class AgentRequest(BaseModel):
@@ -110,30 +113,30 @@ async def agent_websocket(websocket: WebSocket, thread_id: str):
     try:
         while True:
             data = await websocket.receive_json()
-            task = data.get("task", "")
+            task = (data.get("task") or "").strip()
             user_id = data.get("user_id", "anonymous")
+            if not task:
+                await websocket.send_json({"type": "error", "message": "Empty message"})
+                continue
 
-            initial_state = AgentState(task=task, user_id=user_id)
-            config = {"configurable": {"thread_id": thread_id}}
+            async def send_update(node: str, details: dict) -> None:
+                await websocket.send_json({"type": "node_update", "node": node, "data": details})
 
-            # Stream each node's output
-            async for chunk in graph.astream(
-                initial_state.model_dump(),
-                config=config,
-                stream_mode="updates",
-            ):
-                for node_name, node_output in chunk.items():
-                    await websocket.send_json({
-                        "type": "node_update",
-                        "node": node_name,
-                        "data": {
-                            "final_answer": node_output.get("final_answer", ""),
-                            "plan": node_output.get("plan", []),
-                            "confidence": node_output.get("confidence_score", 0),
-                        },
-                    })
+            try:
+                result = await run_agent_turn(graph, thread_id, task, user_id, on_update=send_update)
+            except Exception as e:  # keep the socket open for the next message
+                logger.exception("Agent turn failed")
+                await websocket.send_json({"type": "error", "message": friendly_error(e)})
+                continue
 
-            await websocket.send_json({"type": "done"})
+            await websocket.send_json({
+                "type": "done",
+                "thread_id": thread_id,
+                "message_id": result["message_id"],
+                "answer": result["answer"],
+                "citations": result["citations"],
+                "confidence": result["confidence"],
+            })
 
     except WebSocketDisconnect:
         logger.info(f"WebSocket disconnected: {thread_id}")

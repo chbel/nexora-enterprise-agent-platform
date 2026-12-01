@@ -149,6 +149,14 @@ Inside Compose, services reach each other by service name; the `localhost` value
 | Qdrant | http://localhost:6333 |
 | Prometheus / Grafana | http://localhost:9090 / http://localhost:3001 (admin / `GRAFANA_ADMIN_PASSWORD`) |
 
+Using the app (http://localhost:3000):
+
+- **Knowledge base**: upload PDF, TXT, MD or DOCX files from the sidebar. Each file is chunked, embedded and stored in Qdrant; its status (processing, ready, failed) is tracked in Postgres and it can be removed again.
+- **Conversations**: every thread and message is saved in Postgres and listed in the sidebar. Follow-up questions use the earlier messages of the same thread.
+- **Answers** cite the documents they used; the right panel shows each agent step (sources found, plan, tools used, quality check).
+- API: `/api/v1/threads`, `/api/v1/threads/{id}/messages`, `/api/v1/documents` (GET, POST `/ingest`, DELETE `/{id}`).
+- `MAX_REVISIONS` caps how many times the critic can send an answer back (each pass costs about 2 model calls). OpenRouter free models allow about 50 requests per day without credits.
+
 Common commands:
 
 ```bash

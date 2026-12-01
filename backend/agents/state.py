@@ -24,6 +24,8 @@ class AgentState(BaseModel):
     # Execution results
     tool_results: Annotated[list[dict], operator.add] = Field(default_factory=list)
     retrieved_context: str = ""
+    # Earlier messages of the same conversation (plain text)
+    history: str = ""
 
     # Critic feedback
     critique: str = ""
