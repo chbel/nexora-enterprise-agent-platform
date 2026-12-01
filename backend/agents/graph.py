@@ -6,7 +6,6 @@ Uses checkpoint-based state persistence for durability.
 import logging
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from langchain_anthropic import ChatAnthropic
 
 from backend.agents.state import AgentState
 from backend.agents.planner import PlannerAgent
@@ -14,6 +13,7 @@ from backend.agents.executor import ExecutorAgent
 from backend.agents.critic import CriticAgent
 from backend.agents.memory import MemoryAgent
 from backend.core.config import settings
+from backend.core.llm import get_chat_model
 
 logger = logging.getLogger(__name__)
 
@@ -50,12 +50,7 @@ async def handle_error(state: AgentState) -> AgentState:
 def build_graph(checkpointer=None) -> StateGraph:
     """Construct and compile the multi-agent graph."""
 
-    llm = ChatAnthropic(
-        model=settings.primary_model,
-        api_key=settings.anthropic_api_key,
-        temperature=0,
-        max_tokens=4096,
-    )
+    llm = get_chat_model()
 
     planner = PlannerAgent(llm=llm)
     executor = ExecutorAgent(llm=llm)

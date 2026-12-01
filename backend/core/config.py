@@ -13,7 +13,12 @@ class Settings(BaseSettings):
     max_agent_iterations: int = 10
 
     # LLM
-    anthropic_api_key: str
+    # "anthropic" (default) or "openrouter" (OpenAI-compatible, offers free models)
+    llm_provider: str = "anthropic"
+    anthropic_api_key: str = ""
+    openrouter_api_key: str = ""
+    openrouter_model: str = "google/gemma-4-31b-it:free"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
     openai_api_key: str = ""
     primary_model: str = "claude-sonnet-4-5"
     fallback_model: str = "gpt-4o"
