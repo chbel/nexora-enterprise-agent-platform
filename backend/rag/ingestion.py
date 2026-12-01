@@ -6,7 +6,7 @@ from llama_index.core.node_parser import SemanticSplitterNodeParser
 from llama_index.core.ingestion import IngestionPipeline
 from backend.rag.embeddings import get_embed_model
 from llama_index.vector_stores.qdrant import QdrantVectorStore
-from qdrant_client import AsyncQdrantClient
+from qdrant_client import AsyncQdrantClient, QdrantClient
 from backend.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -33,9 +33,10 @@ async def ingest_documents(
 
     client = await get_qdrant_client()
     vector_store = QdrantVectorStore(
-        client=client,
+        client=QdrantClient(host=settings.qdrant_host, port=settings.qdrant_port),
+        aclient=client,
         collection_name=collection,
-        enable_hybrid=True,  # Sparse + dense hybrid search
+        enable_hybrid=settings.qdrant_enable_hybrid,  # Sparse + dense hybrid search
     )
 
     # Semantic chunking: splits at natural semantic boundaries
@@ -46,7 +47,7 @@ async def ingest_documents(
     )
 
     pipeline = IngestionPipeline(
-        transformations=[splitter],
+        transformations=[splitter, embed_model],
         vector_store=vector_store,
     )
 

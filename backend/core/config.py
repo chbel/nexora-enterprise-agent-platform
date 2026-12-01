@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
     qdrant_collection: str = "enterprise_knowledge"
+    # Hybrid (dense + sparse) search requires the optional `fastembed` package
+    qdrant_enable_hybrid: bool = False
 
     # Auth
     secret_key: str
