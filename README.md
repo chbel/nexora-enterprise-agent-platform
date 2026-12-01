@@ -135,7 +135,7 @@ docker compose up -d --build
 docker compose ps        # all 11 services should be "Up"
 ```
 
-LLM provider: `LLM_PROVIDER=openrouter` (default in `.env.example`) uses OpenRouter's free models, set with `OPENROUTER_MODEL` (any model id ending in `:free` that supports tools). Set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` to use Claude instead. `OPENAI_API_KEY` is only needed for document ingestion and retrieval (embeddings).
+LLM provider: `LLM_PROVIDER=openrouter` (default in `.env.example`) uses OpenRouter's free models, set with `OPENROUTER_MODEL` (any model id ending in `:free` that supports tools). Set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` to use Claude instead. Document embeddings use `EMBEDDING_PROVIDER=openrouter` with a free model (`OPENROUTER_EMBEDDING_MODEL`), so the same OpenRouter key covers both; set `EMBEDDING_PROVIDER=openai` and `OPENAI_API_KEY` to use OpenAI embeddings instead. Hybrid (dense + sparse) search is off by default (`QDRANT_ENABLE_HYBRID=false`) because it needs the optional `fastembed` package.
 
 If a host port is already taken, change it in `.env` (`BACKEND_PORT`, `FRONTEND_PORT`, `POSTGRES_HOST_PORT`, ...).
 Inside Compose, services reach each other by service name; the `localhost` values in `.env` are only used when running Python on the host.
