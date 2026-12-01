@@ -27,10 +27,12 @@ class RAGRetriever:
         query: str,
         top_k: int = 5,
         collection: str | None = None,
-        score_threshold: float = 0.7,
+        score_threshold: float | None = None,
     ) -> list[dict]:
         """Hybrid retrieval: dense + sparse + reranking."""
         await self._init()
+        if score_threshold is None:
+            score_threshold = settings.rag_score_threshold
         collection_name = collection or settings.qdrant_collection
 
         vector_store = QdrantVectorStore(

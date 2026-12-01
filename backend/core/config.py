@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     qdrant_collection: str = "enterprise_knowledge"
     # Hybrid (dense + sparse) search requires the optional `fastembed` package
     qdrant_enable_hybrid: bool = False
+    # Minimum similarity for retrieved chunks (depends on the embedding model)
+    rag_score_threshold: float = 0.7
 
     # Auth
     secret_key: str
