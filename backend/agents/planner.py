@@ -20,13 +20,14 @@ Output format:
 2. [Second step]
 ...
 
-Available tools you can reference:
-- search_knowledge_base: Search internal documents
-- query_database: Run SQL queries
-- fetch_github: Get code/issues from GitHub
-- fetch_notion: Get pages from Notion
-- send_notification: Send Slack/email alerts
-- web_search: Search the internet via Exa
+- For greetings, small talk or a simple question, output a single step
+- Do not plan tool use when the retrieved context already answers the task
+
+Capabilities available to the executor:
+- Retrieved context from the uploaded knowledge base (already provided below)
+- query_database / list_tables: read the PostgreSQL database
+- extract_text_from_pdf / search_document: read PDF files
+- send_slack_message / send_webhook: notifications (only when explicitly asked)
 """
 
 
@@ -40,6 +41,9 @@ class PlannerAgent:
         messages = [
             SystemMessage(content=PLANNER_SYSTEM_PROMPT),
             HumanMessage(content=f"""
+Conversation so far:
+{state.history[-3000:] if state.history else "None"}
+
 Task: {state.task}
 
 Retrieved context from memory:

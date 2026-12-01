@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     environment: str = "development"
     log_level: str = "INFO"
     max_agent_iterations: int = 10
+    # Maximum executor passes per question (1 = no critic-driven retries)
+    max_revisions: int = 3
 
     # LLM
     # "anthropic" (default) or "openrouter" (OpenAI-compatible, offers free models)

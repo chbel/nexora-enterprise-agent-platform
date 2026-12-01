@@ -81,12 +81,19 @@ class ExecutorAgent:
         messages = [
             SystemMessage(content=EXECUTOR_SYSTEM_PROMPT),
             HumanMessage(content=f"""
+Conversation so far:
+{state.history[-2000:] if state.history else "None"}
+
 Original task: {state.task}
 Current step: {current_step}
 Previous results: {json.dumps(state.tool_results[-3:], indent=2) if state.tool_results else "None"}
 Critique from last round: {state.critique if state.critique else "None"}
 
-Execute this step using the available tools.
+Execute this step. Only call a tool if it is needed; do not call tools for greetings or when the
+knowledge base context below already answers the task.
+
+Knowledge base context:
+{state.retrieved_context[:3000] if state.retrieved_context else "None"}
 """),
         ]
 
@@ -118,14 +125,25 @@ Execute this step using the available tools.
 
         # Synthesize final answer
         synthesis_prompt = f"""
+You are a helpful enterprise assistant. Write the final answer to the user's message.
+
+Conversation so far:
+{state.history[-3000:] if state.history else "None"}
+
+User's message: {state.task}
+
 Knowledge base context (numbered sources):
 {state.retrieved_context[:4000] if state.retrieved_context else "None"}
 
-Based on the knowledge base context and the tool results:
-{json.dumps(tool_results, indent=2)}
+Tool results:
+{json.dumps(tool_results, indent=2)[:4000] if tool_results else "None"}
 
-Provide a comprehensive answer to: {state.task}
-Include citations from tool results where applicable.
+Rules:
+- Answer directly and concisely, in the same language as the user's message.
+- Use Markdown (short paragraphs, lists or tables) when it helps readability.
+- Cite knowledge base facts with their source number, e.g. [1].
+- Do not mention tools, steps, queries, empty results or your internal process.
+- If the information is not available, say so in one sentence and suggest uploading a relevant document.
 """
         synthesis = await self.llm.ainvoke([HumanMessage(content=synthesis_prompt)])
 

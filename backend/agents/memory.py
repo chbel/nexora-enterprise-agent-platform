@@ -13,8 +13,13 @@ class MemoryAgent:
     async def retrieve(self, state: AgentState) -> AgentState:
         logger.info(f"[Memory] Retrieving context for: {state.task[:60]}...")
         try:
+            # Follow-up questions ("and in the US?") need the previous question to search well
+            previous = [
+                line[len("User: "):] for line in state.history.splitlines() if line.startswith("User: ")
+            ]
+            query = f"{previous[-1]}\n{state.task}" if previous else state.task
             results = await self.retriever.retrieve(
-                query=state.task,
+                query=query,
                 top_k=5,
                 collection=None,  # search all collections
             )
@@ -26,6 +31,7 @@ class MemoryAgent:
                     "index": i + 1,
                     "source": r.get("source", "unknown"),
                     "score": r.get("score", 0.0),
+                    "snippet": r.get("text", "")[:300],
                 })
 
             state.retrieved_context = "\n\n".join(context_parts)
