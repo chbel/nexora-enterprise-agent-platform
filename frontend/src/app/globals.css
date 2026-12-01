@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Markdown rendering for assistant answers */
+.markdown > * + * { margin-top: 0.6em; }
+.markdown h1, .markdown h2, .markdown h3 { font-weight: 600; color: #fff; }
+.markdown h1 { font-size: 1.15rem; }
+.markdown h2 { font-size: 1.05rem; }
+.markdown h3 { font-size: 0.95rem; }
+.markdown ul { list-style: disc; padding-left: 1.25rem; }
+.markdown ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown li + li { margin-top: 0.2em; }
+.markdown strong { color: #fff; font-weight: 600; }
+.markdown a { color: #a78bfa; text-decoration: underline; }
+.markdown code { background: #111827; padding: 0.1em 0.35em; border-radius: 0.25rem; font-size: 0.85em; }
+.markdown pre { background: #111827; padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { border-left: 3px solid #4b5563; padding-left: 0.75rem; color: #9ca3af; }
+.markdown table { border-collapse: collapse; width: 100%; font-size: 0.85em; }
+.markdown th, .markdown td { border: 1px solid #374151; padding: 0.35rem 0.6rem; text-align: left; }
+.markdown th { background: #111827; }
