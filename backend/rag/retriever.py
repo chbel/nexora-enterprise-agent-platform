@@ -2,7 +2,7 @@
 import logging
 from llama_index.core import VectorStoreIndex, Settings
 from llama_index.core.retrievers import VectorIndexRetriever
-from llama_index.embeddings.openai import OpenAIEmbedding
+from backend.rag.embeddings import get_embed_model
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import AsyncQdrantClient
 from backend.core.config import settings
@@ -19,12 +19,7 @@ class RAGRetriever:
         if self._initialized:
             return
         self.client = AsyncQdrantClient(host=settings.qdrant_host, port=settings.qdrant_port)
-        embed_model = OpenAIEmbedding(
-            model="text-embedding-3-large",
-            api_key=settings.openai_api_key,
-            dimensions=3072,
-        )
-        Settings.embed_model = embed_model
+        Settings.embed_model = get_embed_model()
         self._initialized = True
 
     async def retrieve(
