@@ -118,7 +118,10 @@ Execute this step using the available tools.
 
         # Synthesize final answer
         synthesis_prompt = f"""
-Based on the tool results:
+Knowledge base context (numbered sources):
+{state.retrieved_context[:4000] if state.retrieved_context else "None"}
+
+Based on the knowledge base context and the tool results:
 {json.dumps(tool_results, indent=2)}
 
 Provide a comprehensive answer to: {state.task}
